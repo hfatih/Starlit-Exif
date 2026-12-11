@@ -23,7 +23,16 @@ jobs:
       - name: Test Starlit formats
         run: |
           corepack yarn typecheck
-          corepack yarn test tests/integration/tiff_multipage_limitation.test.ts tests/integration/raw_identifying_tag_negative_control.test.ts tests/integration/raw_residue_pin.test.ts tests/integration/heif_copy_tracer.test.ts tests/integration/heif_exiftool_path_fixtures.test.ts tests/main/menu/menu_help.test.ts
+          corepack yarn test tests/domain/file_types.test.ts tests/integration/tiff_multipage_limitation.test.ts tests/integration/raw_identifying_tag_negative_control.test.ts tests/integration/raw_residue_pin.test.ts tests/integration/heif_copy_tracer.test.ts tests/integration/heif_exiftool_path_fixtures.test.ts tests/main/menu/menu_help.test.ts
+      - name: Verify real MKV and WebM streams
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --no-progress --yes
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:Path += ";$env:ChocolateyInstall\bin"
+          }
+          python tests/manual/starlit_ebml_matrix.py --prepare .starlit-cache/v22-seeded
       - name: Package Windows application
         shell: pwsh
         run: |
@@ -34,7 +43,8 @@ jobs:
         run: |
           $env:EXIFCLEANER_PACKAGED_APP = Join-Path $PWD 'dist/win-unpacked/Starlit Exif.exe'
           $env:STARLIT_FORMAT_FIXTURES = ./tests/manual/fetch_v21_formats.ps1
-          corepack yarn test:smoke starlit_formats starlit_v21
+          $env:STARLIT_EBML_FIXTURES = Join-Path $PWD '.starlit-cache/v22-seeded'
+          corepack yarn test:smoke starlit_formats starlit_v21 starlit_ebml
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Starlit-Exif-windows-x64

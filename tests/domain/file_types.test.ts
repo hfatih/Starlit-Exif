@@ -32,7 +32,7 @@ it("returns true for PDF", () => {
 it("returns false for unsupported extensions", () => {
 	expect(isSupportedFile({ filename: "readme.txt" })).toBe(false);
 	expect(isSupportedFile({ filename: "report.doc" })).toBe(false);
-	expect(isSupportedFile({ filename: "movie.mkv" })).toBe(false);
+	expect(isSupportedFile({ filename: "audio.mka" })).toBe(false);
 	expect(isSupportedFile({ filename: "report.docx" })).toBe(false);
 	expect(isSupportedFile({ filename: "malware.exe" })).toBe(false);
 });
@@ -79,6 +79,18 @@ it("classifies exactly the seven supported media extensions case-insensitively",
 	expect(isMediaFile({ filename: "sample.mkv" })).toBe(false);
 	expect(isMediaFile({ filename: "sample.jpg" })).toBe(false);
 });
+
+it.each(["clip.MKV", "clip.webm"])(
+	"accepts and stages %s in both write modes",
+	(filename) => {
+		expect(isSupportedFile({ filename })).toBe(true);
+		expect(requiresVerifiedWrite({ filename, outputMode: "copy" })).toBe(true);
+		expect(requiresVerifiedWrite({ filename, outputMode: "overwrite" })).toBe(
+			true,
+		);
+		expect(isMediaFile({ filename })).toBe(false); // No QuickTime tag arguments.
+	},
+);
 
 it("classifies exactly the two supported TIFF extensions, case-insensitively, with last-extension and empty/degenerate edges (D-23)", () => {
 	expect([...TIFF_EXTENSIONS]).toEqual([".tif", ".tiff"]);

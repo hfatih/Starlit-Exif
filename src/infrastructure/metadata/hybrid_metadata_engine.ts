@@ -1,5 +1,6 @@
 import path from "node:path";
 import { sanitizeAppleHdr } from "./apple_hdr_sanitizer";
+import { sanitizeEbmlVideo } from "./ebml_video_sanitizer";
 import { sanitizeLegacyVideo } from "./legacy_video_sanitizer";
 import { sanitizeRaf } from "./raf_sanitizer";
 import { sanitizePdf } from "./pdf_sanitizer";
@@ -62,7 +63,13 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 		request: Parameters<MetadataEnginePort["sanitize"]>[0],
 	): Promise<Result<{ readonly writtenBy: WrittenBy }, MetadataEngineError>> {
 		const extension = path.extname(request.source).toLowerCase();
-		if (extension === ".avi" || extension === ".wmv" || extension === ".raf") {
+		if (
+			extension === ".avi" ||
+			extension === ".wmv" ||
+			extension === ".raf" ||
+			extension === ".mkv" ||
+			extension === ".webm"
+		) {
 			const destination = request.destination;
 			if (
 				!destination ||
@@ -85,7 +92,15 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 					});
 					return { ok: true, value: { writtenBy: "exiftool" } };
 				}
-				await sanitizeLegacyVideo({ ...request, destination, kind: extension });
+				if (extension === ".mkv" || extension === ".webm") {
+					await sanitizeEbmlVideo({ ...request, destination, kind: extension });
+				} else {
+					await sanitizeLegacyVideo({
+						...request,
+						destination,
+						kind: extension,
+					});
+				}
 				return { ok: true, value: { writtenBy: "native" } };
 			} catch {
 				return {

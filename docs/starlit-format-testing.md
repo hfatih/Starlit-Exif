@@ -31,3 +31,20 @@ The matrix seeds private metadata on test copies and checks its removal. The tru
 - [Fujifilm X-T4 RAW sample](https://github.com/tellodaniel/revelraw-sample-raw-files/releases/tag/v1)
 - [iOS 18 Adaptive HDR sample](https://github.com/strukturag/libheif/issues/1190)
 - [Apple Core Image HDR](https://developer.apple.com/documentation/coreimage/ciimage/contentheadroom)
+
+## MKV and WebM
+
+The Matroska test suite's Elephant Dreams clip contains two audio streams and eight SubRip streams. The W3C WebM clip contains VP8 and Vorbis. A test copy adds timed WebVTT subtitles to that real footage without re-encoding it. The matrix also creates a streamed WebM and adds private titles, comments, and creation dates to test copies.
+
+```powershell
+python ./tests/manual/starlit_ebml_matrix.py --prepare .starlit-cache/v22-seeded
+```
+
+FFprobe compares every packet's SHA-256, offset, timestamp, and duration, and checks stream settings and chapter timing. FFmpeg independently compares decoded audio/video hashes and each extracted subtitle's text and cue times. Checks also cover source identity and refusal of truncated and mislabeled input. The packaged app smoke test covers both save-as-copy and overwrite.
+
+The sanitizer replaces descriptive elements and associated seek entries with zeroed EBML Void regions. It updates affected CRC-32 fields while retaining offsets and playback structures. Muxing and writing application identifiers, segment links, track languages, file attachments and their names, and metadata embedded inside media payloads are retained. The samples are downloaded into the test cache and stay out of release packages.
+
+- [Matroska specification](https://www.rfc-editor.org/rfc/rfc9559.html)
+- [WebM container guidelines](https://www.webmproject.org/docs/container/)
+- [Matroska sample with multiple audio and subtitle tracks](https://github.com/ietf-wg-cellar/matroska-test-files#5-multiple-audiosubtitles)
+- [W3C WebM sample](https://media.w3.org/2010/05/video/movie_300.webm)

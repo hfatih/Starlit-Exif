@@ -1,7 +1,7 @@
 {
 	"name": "starlit-exif",
 	"productName": "Starlit Exif",
-	"version": "2.1.0",
+	"version": "2.2.0",
 	"description": "Clean exif metadata from images, media files, and PDF documents",
 	"license": "MIT",
 	"repository": "github:hfatih/Starlit-Exif",

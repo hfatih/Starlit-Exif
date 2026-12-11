@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
 	exiftoolFile,
-	rewriteExiftoolCopy,
+	writeVerifiedCopy,
 	type FileSanitizeRequest,
 } from "./exiftool_file_tools";
 import { heifRenderSignature } from "./heif_render_signature";
@@ -87,7 +87,7 @@ export async function sanitizeAppleHdr(
 	request: FileSanitizeRequest,
 ): Promise<void> {
 	const { exiftool, signal } = request;
-	await rewriteExiftoolCopy(request, async (stage, source) => {
+	await writeVerifiedCopy(request, async (stage, source) => {
 		const image = await heifRenderSignature(source, signal);
 		const original = await exiftoolFile(
 			exiftool,

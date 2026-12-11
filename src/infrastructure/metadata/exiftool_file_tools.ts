@@ -7,13 +7,14 @@ import { promisify } from "node:util";
 
 const execute = promisify(execFile);
 
-export type FileSanitizeRequest = {
-	exiftool: string;
+export type VerifiedCopyRequest = {
 	source: string;
 	destination: string;
 	preserveTimestamps: boolean;
 	signal?: AbortSignal | undefined;
 };
+
+export type FileSanitizeRequest = VerifiedCopyRequest & { exiftool: string };
 
 export async function exiftoolFile(
 	binary: string,
@@ -36,8 +37,8 @@ export async function exiftoolFile(
 	).stdout;
 }
 
-export async function rewriteExiftoolCopy(
-	request: FileSanitizeRequest,
+export async function writeVerifiedCopy(
+	request: VerifiedCopyRequest,
 	convert: (stage: string, source: string) => Promise<void>,
 ): Promise<void> {
 	const temp = await mkdtemp(path.join(os.tmpdir(), "starlit-exif-"));

@@ -7,7 +7,7 @@ import {
 } from "../../domain/exif/exif";
 import {
 	exiftoolFile,
-	rewriteExiftoolCopy,
+	writeVerifiedCopy,
 	type FileSanitizeRequest,
 } from "./exiftool_file_tools";
 
@@ -96,7 +96,7 @@ async function inspect(
 
 export async function sanitizeRaf(request: FileSanitizeRequest): Promise<void> {
 	const { exiftool, signal } = request;
-	await rewriteExiftoolCopy(request, async (stage, source) => {
+	await writeVerifiedCopy(request, async (stage, source) => {
 		const before = await sensorSignature(source, signal);
 		const metadata = await inspect(exiftool, source, signal);
 		const args = [
