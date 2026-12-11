@@ -35,6 +35,12 @@ export const SUPPORTED_EXTENSIONS: ReadonlySet<string> = new Set([
 	".wmv",
 	".mkv",
 	".webm",
+	".flv",
+	".mpg",
+	".mpeg",
+	".ts",
+	".mts",
+	".m2ts",
 	// Documents
 	".pdf",
 ]);
@@ -55,7 +61,16 @@ export const RAW_EXTENSIONS: ReadonlySet<string> = new Set([
 const PDF_EXTENSIONS: ReadonlySet<string> = new Set([".pdf"]);
 
 const RAF_EXTENSIONS: ReadonlySet<string> = new Set([".raf"]);
-const EBML_VIDEO_EXTENSIONS: ReadonlySet<string> = new Set([".mkv", ".webm"]);
+const CONTAINER_VIDEO_EXTENSIONS: ReadonlySet<string> = new Set([
+	".mkv",
+	".webm",
+	".flv",
+	".mpg",
+	".mpeg",
+	".ts",
+	".mts",
+	".m2ts",
+]);
 
 // Deliberately its own set, never folded into the media-format set below (D-11, D-23): that
 // set also drives the QuickTime date-removal argument list in the ExifTool adapter, and
@@ -156,7 +171,7 @@ export function requiresVerifiedWrite({
 	if (
 		isRawFile({ filename }) ||
 		isMediaFile({ filename }) ||
-		hasExtension({ filename, extensions: EBML_VIDEO_EXTENSIONS }) ||
+		hasExtension({ filename, extensions: CONTAINER_VIDEO_EXTENSIONS }) ||
 		isTiffFile({ filename }) ||
 		hasExtension({ filename, extensions: PDF_EXTENSIONS })
 	) {

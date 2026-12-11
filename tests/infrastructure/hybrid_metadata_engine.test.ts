@@ -510,7 +510,7 @@ describe("HybridMetadataEngine", () => {
 			).toHaveLength(1);
 		});
 
-		it("an ungranted native error passes through unchanged without calling ExifTool", async () => {
+		it("an ungranted native error passes through without an ExifTool write", async () => {
 			const exiftool = new FakeMetadataEngine();
 			exiftool.sanitizeResult = { ok: true, value: { writtenBy: "native" } };
 			const native = heicNative();
@@ -527,7 +527,12 @@ describe("HybridMetadataEngine", () => {
 			const result = await engine.sanitize(heicRequest);
 
 			expect(result).toBe(native.sanitizeResult);
-			expect(exiftool.calls).toEqual([]);
+			expect(exiftool.calls).toEqual([
+				{
+					method: "inspect",
+					request: { source: heicRequest.source, purpose: "display" },
+				},
+			]);
 		});
 	});
 });

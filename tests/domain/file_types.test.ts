@@ -80,17 +80,23 @@ it("classifies exactly the seven supported media extensions case-insensitively",
 	expect(isMediaFile({ filename: "sample.jpg" })).toBe(false);
 });
 
-it.each(["clip.MKV", "clip.webm"])(
-	"accepts and stages %s in both write modes",
-	(filename) => {
-		expect(isSupportedFile({ filename })).toBe(true);
-		expect(requiresVerifiedWrite({ filename, outputMode: "copy" })).toBe(true);
-		expect(requiresVerifiedWrite({ filename, outputMode: "overwrite" })).toBe(
-			true,
-		);
-		expect(isMediaFile({ filename })).toBe(false); // No QuickTime tag arguments.
-	},
-);
+it.each([
+	"clip.MKV",
+	"clip.webm",
+	"clip.FLV",
+	"clip.mpg",
+	"clip.MPEG",
+	"clip.ts",
+	"clip.MTS",
+	"clip.m2ts",
+])("accepts and stages %s in both write modes", (filename) => {
+	expect(isSupportedFile({ filename })).toBe(true);
+	expect(requiresVerifiedWrite({ filename, outputMode: "copy" })).toBe(true);
+	expect(requiresVerifiedWrite({ filename, outputMode: "overwrite" })).toBe(
+		true,
+	);
+	expect(isMediaFile({ filename })).toBe(false); // No QuickTime tag arguments.
+});
 
 it("classifies exactly the two supported TIFF extensions, case-insensitively, with last-extension and empty/degenerate edges (D-23)", () => {
 	expect([...TIFF_EXTENSIONS]).toEqual([".tif", ".tiff"]);

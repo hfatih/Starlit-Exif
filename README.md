@@ -16,6 +16,9 @@ Open the portable executable or run the installer. Add files and folders by drop
 | MP4, MOV, M4V, 3GP | Removes container metadata and resets QuickTime creation and modification timestamps. Encoded video and audio are retained. |
 | AVI, WMV | Clears supported RIFF and ASF container metadata without rewriting media packets or index offsets. Damaged layouts and protected ASF content are refused. |
 | MKV, WebM | Clears container tags, titles, creation dates, and descriptive track, chapter, and attachment labels. Packet data, subtitle timing, track languages, chapters, and attached files stay in place. |
+| FLV | Removes descriptive AMF metadata and XMP. Keeps keyframe offsets, playback properties, audio/video packets, and timed caption events. |
+| MPG, MPEG | Cleans MPEG-1/2 program-stream padding and copyright descriptors. Retains video, audio, and private streams carrying DVD subtitle packets. |
+| TS, MTS, M2TS | Cleans supported DVB service/event names, copyright descriptors and null padding. Also removes recognized H.264 AVCHD camera metadata in 192-byte layouts. Retains clocks, track tables, caption data, and coded picture slices. |
 | RAW | Tested with CR2, CR3, DNG, RW2 and Fujifilm X-T4 RAF. Keeps data required by the camera decoder. RAF uses targeted privacy removal, verifies its sensor data and writes a separate copy. Some proprietary manufacturer fields can remain. |
 | PDF | Rewrites the PDF with qpdf and checks page count, structural integrity, and removal of the document information and metadata streams referenced through standard metadata entries. Signed, encrypted, and attachment-bearing PDFs are excluded. Visible content and embedded image metadata are outside document-level cleanup. |
 

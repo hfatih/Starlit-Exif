@@ -10,4 +10,6 @@ MP4, MOV, M4V, 3GP, AVI ve WMV’de video ve ses, JPEG, PNG, WebP, GIF, TIFF, HE
 
 MKV ve WebM’de kapsayıcı etiketleri, başlıklar ve oluşturma tarihi temizlenir. Ses, görüntü ve altyazı paketleri zaman kodlarıyla korunur. Parça dili, altyazı seçim bayrakları, bölüm zamanları ve gömülü yazı tipleri korunur.
 
+FLV’de açıklayıcı AMF ve XMP alanları, MPG/MPEG’de program akışındaki telif açıklamaları ve dolgu, TS/MTS/M2TS’te tanınan DVB servis ve yayın açıklamaları temizlenir. 192 baytlık AVCHD’de tanınan MDPM kamera blokları da kaldırılır. MPEG video kodlama verisi, ses ve altyazı paketleri korunur. Sonuç, desteklenen metadata alanlarıyla sınırlıdır.
+
 Starlit Exif, MIT lisanslı ExifCleaner’ın GitHub fork’udur. Upstream sürüm değişikliklerine GitHub’dan ulaşılabilir. [Upstream sürümleri](https://github.com/szTheory/exifcleaner/releases)

@@ -134,6 +134,36 @@ describe("ExifToolAdapter.inspect", () => {
 		});
 	});
 
+	it("reads embedded transport diagnostics and still rejects structural warnings", async () => {
+		const readMetadata = vi
+			.fn()
+			.mockResolvedValueOnce({ data: [{ FileType: "M2TS" }], error: null })
+			.mockResolvedValueOnce({
+				data: [
+					{
+						"File:Other:FileType": "M2TS",
+						"ExifTool:Other:Warning": "Invalid stream",
+					},
+				],
+				error: null,
+			});
+		const adapter = new ExifToolAdapter({
+			process: makeFakeProcess({ readMetadata }),
+		});
+		const result = await adapter.inspect({
+			source: "/tmp/clip.mts",
+			purpose: "output-verification",
+		});
+		expect(readMetadata).toHaveBeenNthCalledWith(2, {
+			filePath: "/tmp/clip.mts",
+			args: ["-G1:2:4", "-ee", "-FileType", "-Warning", "-Error"],
+		});
+		expect(result).toMatchObject({
+			ok: false,
+			error: { detail: "Invalid stream" },
+		});
+	});
+
 	it("fails closed when the output-verification diagnostic scan returns no record", async () => {
 		// Negative control for the #344 re-fold (48-06): master's pre-refactor
 		// VerifyGeneratedOutputQuery rejected an empty diagnostic scan. The adapter must too --

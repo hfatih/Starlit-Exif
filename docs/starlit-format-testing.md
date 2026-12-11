@@ -48,3 +48,21 @@ The sanitizer replaces descriptive elements and associated seek entries with zer
 - [WebM container guidelines](https://www.webmproject.org/docs/container/)
 - [Matroska sample with multiple audio and subtitle tracks](https://github.com/ietf-wg-cellar/matroska-test-files#5-multiple-audiosubtitles)
 - [W3C WebM sample](https://media.w3.org/2010/05/video/movie_300.webm)
+
+## FLV, MPG, TS and MTS
+
+```powershell
+python ./tests/manual/starlit_mpeg_flv_matrix.py --prepare .starlit-cache/v23-seeded
+```
+
+The six acceptance cases use digest-pinned footage from the FFmpeg sample archive. They include an original FLV with a creation date, the same footage with seeded tags and a keyframe index, MPEG-1 program stream with a seeded copyright descriptor, MPEG-2 program stream with two DVD subtitle tracks, a Topfield recording with one DVB subtitle track and seeded event text, and a Canon HG10 MTS with its original camera metadata. The archived MPEG excerpts are aligned at complete container boundaries. Frame and sample comparisons use the readable payloads from each copy.
+
+FFprobe compares packet payload hashes, positions and timestamps, including DVD and DVB subtitles. FFmpeg also compares the decoded audio and video. The MTS case checks that ExifTool no longer reports the original recording date or camera make and that the other H.264 NAL units and messages match. The test independently checks the rebuilt MPEG program-map CRC. Truncated and mislabeled inputs are refused.
+
+FLV preserves timed script events. MPEG program streams retain elementary user data and navigation packets. TS and MTS retain PCR/PTS, subtitle descriptors and unrelated codec metadata. The AVCHD edit replaces only recognized MDPM messages with standard H.264 filler of the same byte length. Vendor data outside MDPM and text rendered into the picture are retained. The transport editor supports aligned 188-byte TS and 192-byte MTS/M2TS.
+
+- [FLV format specification](https://ossrs.io/lts/en-us/assets/files/flv_v10_1-5244d3059e5425eb03a15eb24537bd59.pdf)
+- [MPEG systems specification](https://www.itu.int/rec/T-REC-H.222.0)
+- [DVB service information specification](https://www.etsi.org/deliver/etsi_EN/300400_300499/300468/01.11.01_60/en_300468v011101p.pdf)
+- [ExifTool H.264 and MDPM tags](https://exiftool.org/TagNames/H264.html)
+- [FFmpeg samples](https://samples.ffmpeg.org/)

@@ -50,6 +50,14 @@ const OUTPUT_VERIFICATION_INSPECTION_ARGS = ["-File:FileType", "-File:Error"];
 // base_architecture_amendment): this path previously checked only a plain `Error` field,
 // never an ExifTool-group Warning at all.
 const OUTPUT_VERIFICATION_DIAGNOSTIC_ARGS = ["-G1:2:4"];
+// Read embedded transport-stream diagnostics without returning each timed tag.
+const TRANSPORT_VERIFICATION_DIAGNOSTIC_ARGS = [
+	...OUTPUT_VERIFICATION_DIAGNOSTIC_ARGS,
+	"-ee",
+	"-FileType",
+	"-Warning",
+	"-Error",
+];
 
 // Adapter pattern: wraps the existing ExiftoolProcess with the semantic metadata engine
 // interface. Converts ExiftoolProcess's { data, error } / throw pattern to Result<T, ExifError>.
@@ -215,7 +223,10 @@ export class ExifToolAdapter implements MetadataEnginePort {
 
 		const diagnosticResult = await this.readInspection({
 			filePath: source,
-			args: OUTPUT_VERIFICATION_DIAGNOSTIC_ARGS,
+			args:
+				firstRecord.FileType === "M2TS"
+					? TRANSPORT_VERIFICATION_DIAGNOSTIC_ARGS
+					: OUTPUT_VERIFICATION_DIAGNOSTIC_ARGS,
 		});
 		if (!diagnosticResult.ok) {
 			return {

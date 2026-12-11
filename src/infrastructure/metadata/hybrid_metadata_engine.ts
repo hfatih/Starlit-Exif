@@ -1,9 +1,13 @@
 import path from "node:path";
 import { sanitizeAppleHdr } from "./apple_hdr_sanitizer";
 import { sanitizeEbmlVideo } from "./ebml_video_sanitizer";
+import { cleanFlv } from "./flv_sanitizer";
 import { sanitizeLegacyVideo } from "./legacy_video_sanitizer";
+import { cleanMpegProgram } from "./mpeg_ps_sanitizer";
+import { cleanMpegTransport } from "./mpeg_ts_sanitizer";
 import { sanitizeRaf } from "./raf_sanitizer";
 import { sanitizePdf } from "./pdf_sanitizer";
+import { editVerifiedVideoCopy } from "./video_file_tools";
 import type {
 	MetadataEnginePort,
 	WrittenBy,
@@ -19,6 +23,15 @@ import type {
 	NativeMetadataPort,
 	NativeSanitizeRequest,
 } from "./native_metadata_port";
+
+const videoEditors = new Map([
+	[".flv", cleanFlv],
+	[".mpg", cleanMpegProgram],
+	[".mpeg", cleanMpegProgram],
+	[".ts", cleanMpegTransport],
+	[".mts", cleanMpegTransport],
+	[".m2ts", cleanMpegTransport],
+]);
 
 export class HybridMetadataEngine implements MetadataEnginePort {
 	private readonly exiftool: MetadataEnginePort;
@@ -63,7 +76,9 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 		request: Parameters<MetadataEnginePort["sanitize"]>[0],
 	): Promise<Result<{ readonly writtenBy: WrittenBy }, MetadataEngineError>> {
 		const extension = path.extname(request.source).toLowerCase();
+		const editor = videoEditors.get(extension);
 		if (
+			editor ||
 			extension === ".avi" ||
 			extension === ".wmv" ||
 			extension === ".raf" ||
@@ -92,14 +107,18 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 					});
 					return { ok: true, value: { writtenBy: "exiftool" } };
 				}
-				if (extension === ".mkv" || extension === ".webm") {
+				if (editor) {
+					await editVerifiedVideoCopy({ ...request, destination }, editor);
+				} else if (extension === ".mkv" || extension === ".webm") {
 					await sanitizeEbmlVideo({ ...request, destination, kind: extension });
-				} else {
+				} else if (extension === ".avi" || extension === ".wmv") {
 					await sanitizeLegacyVideo({
 						...request,
 						destination,
 						kind: extension,
 					});
+				} else {
+					throw new Error("Unsupported staged video format");
 				}
 				return { ok: true, value: { writtenBy: "native" } };
 			} catch {
