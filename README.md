@@ -25,6 +25,12 @@
 
 *The Windows app after cleaning a batch of demo photos, video and documents. Each row shows the before and after metadata counts.*
 
+### Animated preview
+
+![Animated Starlit Exif preview showing a cleaned batch and the metadata details view](docs/images/starlit-exif-social.gif)
+
+The vector version of this artwork is available as [starlit-exif-social.svg](docs/images/starlit-exif-social.svg).
+
 <details>
 <summary>See the start screen and a photo’s metadata details</summary>
 

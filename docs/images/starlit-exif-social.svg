@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#170d1b"/>
+      <stop offset="0.55" stop-color="#2c162b"/>
+      <stop offset="1" stop-color="#11101e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9bc4"/>
+      <stop offset="1" stop-color="#a9c8ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#08060d" flood-opacity="0.6"/>
+    </filter>
+    <clipPath id="screenClip"><rect x="493" y="104" width="720" height="432" rx="18"/></clipPath>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1160" cy="-30" r="260" fill="#ff9bc4" opacity="0.07"/>
+  <circle cx="80" cy="680" r="320" fill="#a9c8ff" opacity="0.06"/>
+  <rect x="74" y="88" width="10" height="464" rx="5" fill="url(#accent)" opacity="0.9"/>
+  <g transform="translate(120 86)">
+    <rect width="132" height="132" rx="32" fill="#3c2137" stroke="#d994b6" stroke-width="4"/>
+    <path d="M66 16 L79 53 L116 66 L79 79 L66 116 L53 79 L16 66 L53 53 Z" fill="#ff9bc4"/>
+  </g>
+  <text x="120" y="280" fill="#fff5fb" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700">Starlit Exif</text>
+  <text x="124" y="338" fill="#eadce7" font-family="Segoe UI, Arial, sans-serif" font-size="27">Clean metadata before you share.</text>
+  <text x="124" y="389" fill="#cdb9ce" font-family="Segoe UI, Arial, sans-serif" font-size="20" letter-spacing="2">PHOTOS  /  VIDEO  /  RAW  /  PDF</text>
+  <rect x="120" y="445" width="290" height="42" rx="21" fill="#3a2035" stroke="#9a6d94" stroke-width="1"/>
+  <text x="145" y="472" fill="#ffb5d2" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="1">OFFLINE  •  WINDOWS X64</text>
+  <g filter="url(#shadow)">
+    <rect x="478" y="89" width="750" height="462" rx="24" fill="#241625" stroke="#e996bd" stroke-width="2"/>
+    <image x="493" y="104" width="720" height="432" preserveAspectRatio="xMidYMid slice" xlink:href="starlit-exif-batch.png" clip-path="url(#screenClip)"/>
+  </g>
+  <text x="1212" y="592" fill="#ab95ad" font-family="Segoe UI, Arial, sans-serif" font-size="14" text-anchor="end">Starlit Exif  •  Local metadata cleanup</text>
+</svg>
