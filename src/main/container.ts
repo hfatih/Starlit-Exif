@@ -44,6 +44,7 @@ export function createContainer(): {
 	const metadataEngine = new HybridMetadataEngine({
 		exiftool,
 		native,
+		exiftoolBinary: exiftoolBinPath,
 		...(app.isPackaged
 			? { pdfDirectory: path.join(process.resourcesPath, "qpdf") }
 			: {}),

@@ -50,9 +50,6 @@ export function setupExifHandlers({
 		"exif:remove",
 		createValidatedHandler(exifRemoveSchema, async (filePath) => {
 			const settings = container.settings.get();
-			if (isRafFile({ filename: filePath })) {
-				return refuseUnsafeRafWrite({ filePath });
-			}
 			if (settings.removeXattrs && !settings.saveAsCopy) {
 				const metadataResult = await container.readMetadata.execute({
 					filePath,
@@ -121,6 +118,14 @@ export function setupExifHandlers({
 							leakCheck: leakCheckDemand === "required" ? "passed" : "not-run",
 						},
 					});
+				}
+				if (
+					isRafFile({ filename: filePath }) &&
+					transactionResult.error.code === "write-failed" &&
+					!transactionResult.error.timedOut &&
+					!transactionResult.error.residualPath
+				) {
+					return refuseUnsafeRafWrite({ filePath });
 				}
 				return transactionFailureResult(transactionResult.error);
 			}
@@ -263,7 +268,7 @@ function transactionFailureResult(error: OutputTransactionFailure): {
 				success: false,
 				failureKind: "write",
 				detail: error.preservesHdr
-					? "The HDR gain map is required for this image. No cleaned copy was written."
+					? "This HDR layout could not be verified. No cleaned copy was written."
 					: error.timedOut === true
 						? "Generated output write failed: exceeded the write time limit"
 						: "Generated output write failed",

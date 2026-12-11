@@ -1031,9 +1031,13 @@ describe("exif:remove handler", () => {
 		});
 	});
 
-	it("refuses RAF before any write and identifies the unchanged original", async () => {
+	it("refuses a RAF layout that did not pass the copy writer and keeps the original", async () => {
 		const { container, stripMetadata, outputTransaction, removeXattrCommand } =
-			makeContainer({ saveAsCopy: false, removeXattrs: true });
+			makeContainer({ saveAsCopy: false, removeXattrs: false });
+		outputTransaction.execute.mockResolvedValue({
+			ok: false,
+			error: { code: "write-failed" },
+		});
 		setupExifHandlers({ container });
 
 		const { handler } = captureInvokeHandler("exif:remove");
@@ -1047,11 +1051,13 @@ describe("exif:remove handler", () => {
 			failureKind: "refused",
 			refusalReason: "unsafe-raf-write",
 			detail:
-				"RAF metadata removal is disabled because writing this format can damage the original. The file was left unchanged.",
+				"This RAF layout could not be verified. The original was kept and no cleaned copy was produced.",
 			originalPath: "/tmp/irreplaceable.RAF",
 		});
 		expect(stripMetadata.execute).not.toHaveBeenCalled();
-		expect(outputTransaction.execute).not.toHaveBeenCalled();
+		expect(outputTransaction.execute).toHaveBeenCalledWith(
+			expect.objectContaining({ commitPath: undefined }),
+		);
 		expect(removeXattrCommand.execute).not.toHaveBeenCalled();
 		expect(statMock).not.toHaveBeenCalled();
 	});

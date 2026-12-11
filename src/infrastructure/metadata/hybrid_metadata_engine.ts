@@ -1,4 +1,7 @@
 import path from "node:path";
+import { sanitizeAppleHdr } from "./apple_hdr_sanitizer";
+import { sanitizeLegacyVideo } from "./legacy_video_sanitizer";
+import { sanitizeRaf } from "./raf_sanitizer";
 import { sanitizePdf } from "./pdf_sanitizer";
 import type {
 	MetadataEnginePort,
@@ -21,19 +24,28 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 	private readonly native: NativeMetadataPort;
 	private readonly capabilities: NativeMetadataCapabilities;
 	private readonly pdfBinary: string;
+	private readonly exiftoolBinary: string;
 
 	constructor({
 		exiftool,
 		native,
+		exiftoolBinary = path.resolve(
+			".resources",
+			process.platform === "win32"
+				? "win/bin/exiftool.exe"
+				: "nix/bin/exiftool",
+		),
 		pdfDirectory = path.join(process.cwd(), ".starlit-cache", "qpdf"),
 	}: {
 		exiftool: MetadataEnginePort;
 		native: NativeMetadataPort;
 		pdfDirectory?: string;
+		exiftoolBinary?: string;
 	}) {
 		this.exiftool = exiftool;
 		this.native = native;
 		this.capabilities = native.getCapabilities();
+		this.exiftoolBinary = exiftoolBinary;
 		this.pdfBinary = path.join(
 			pdfDirectory,
 			process.platform === "win32" ? "qpdf.exe" : "qpdf",
@@ -50,6 +62,41 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 		request: Parameters<MetadataEnginePort["sanitize"]>[0],
 	): Promise<Result<{ readonly writtenBy: WrittenBy }, MetadataEngineError>> {
 		const extension = path.extname(request.source).toLowerCase();
+		if (extension === ".avi" || extension === ".wmv" || extension === ".raf") {
+			const destination = request.destination;
+			if (
+				!destination ||
+				path.resolve(request.source) === path.resolve(destination)
+			) {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail: "A separate output stage is required",
+					},
+				};
+			}
+			try {
+				if (extension === ".raf") {
+					await sanitizeRaf({
+						...request,
+						destination,
+						exiftool: this.exiftoolBinary,
+					});
+					return { ok: true, value: { writtenBy: "exiftool" } };
+				}
+				await sanitizeLegacyVideo({ ...request, destination, kind: extension });
+				return { ok: true, value: { writtenBy: "native" } };
+			} catch {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail: "The file could not be cleaned safely",
+					},
+				};
+			}
+		}
 		if (extension === ".pdf") {
 			if (
 				!request.destination ||
@@ -89,16 +136,38 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 			});
 			if (!inspected.ok) return inspected;
 			if (
-				Object.keys(inspected.value.metadata).some((key) =>
-					/:(?:HDRHeadroom|HDRGain|HDRGainMapVersion)$/.test(key),
+				Object.entries(inspected.value.metadata).some(
+					([key, value]) =>
+						/:(?:HDRHeadroom|HDRGain|HDRGainMapVersion|HDRGainMapHeadroom)$/.test(
+							key,
+						) ||
+						(key.endsWith(":AuxiliaryImageType") &&
+							/hdrgainmap|21496/i.test(String(value))),
 				)
 			) {
+				const destination = request.destination;
+				if (
+					extension !== ".avif" &&
+					destination &&
+					path.resolve(destination) !== path.resolve(request.source)
+				) {
+					try {
+						await sanitizeAppleHdr({
+							...request,
+							destination,
+							exiftool: this.exiftoolBinary,
+						});
+						return { ok: true, value: { writtenBy: "exiftool" } };
+					} catch {
+						// Fail closed if the MakerNote or the HEIF image structure cannot be verified.
+					}
+				}
 				return {
 					ok: false,
 					error: {
 						code: "engine-error",
 						detail:
-							"HDR gain-map metadata is required to preserve this image's brightness. Starlit Exif kept the source.",
+							"This HDR layout or its rendering data could not be preserved.",
 						preservesHdr: true,
 					},
 				};

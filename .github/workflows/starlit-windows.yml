@@ -33,7 +33,8 @@ jobs:
         shell: pwsh
         run: |
           $env:EXIFCLEANER_PACKAGED_APP = Join-Path $PWD 'dist/win-unpacked/Starlit Exif.exe'
-          corepack yarn test:smoke starlit_formats
+          $env:STARLIT_FORMAT_FIXTURES = ./tests/manual/fetch_v21_formats.ps1
+          corepack yarn test:smoke starlit_formats starlit_v21
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Starlit-Exif-windows-x64

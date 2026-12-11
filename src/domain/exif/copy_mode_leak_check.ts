@@ -313,6 +313,18 @@ const HEIC_ALWAYS_PERMITTED: ReadonlySet<string> = new Set([
 // 63-SWEEP-MATRIX.md "## Allowlist derivation" (HEIC) -- permitted only when preserveOrientation
 // is requested: per-engine delta over that engine's none bucket, unioned. IFD0:YCbCrPositioning is
 // the ExifTool-only Exif companion (Decision 15 (c)).
+const APPLE_HDR_RENDERING = new Set([
+	"Apple:MakerNoteVersion",
+	"Apple:HDRHeadroom",
+	"Apple:HDRGain",
+	"XMP-HDRGainMap:HDRGainMapVersion",
+	"XMP-HDRGainMap:HDRGainMapHeadroom",
+	"XMP-x:XMPToolkit",
+	"ExifIFD:ColorSpace",
+	"ExifIFD:ComponentsConfiguration",
+	"ExifIFD:ExifVersion",
+]);
+
 const HEIC_ORIENTATION_ONLY: ReadonlySet<string> = new Set([
 	"File:ExifByteOrder",
 	"IFD0:Orientation",
@@ -701,6 +713,13 @@ export function findLeakedTags({
 		writtenBy === "exiftool" &&
 		F_HEIC_ICC_FILE_TYPES.has(fileType) &&
 		preservation.preserveColorProfile === false;
+	const appleHdr =
+		format === "heic" &&
+		writtenBy === "exiftool" &&
+		Object.keys(record).some((key) => {
+			const field = groupAndTagOf({ key });
+			return field?.group1 === "Apple" && field.tag === "HDRHeadroom";
+		});
 	let heicIccExempted = false;
 
 	for (const key of Object.keys(record)) {
@@ -714,6 +733,12 @@ export function findLeakedTags({
 
 		const { group1, tag } = parsed;
 		if (EXEMPT_GROUPS.has(group1)) continue;
+		if (
+			appleHdr &&
+			(APPLE_HDR_RENDERING.has(group1 + ":" + tag) ||
+				HEIC_ORIENTATION_ONLY.has(group1 + ":" + tag))
+		)
+			continue;
 
 		if (
 			!isPermitted({ format, group1, tag, value: record[key], preservation })

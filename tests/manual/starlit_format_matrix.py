@@ -145,7 +145,7 @@ def main():
 
         hdr = CACHE / "iphone_13_pro_max.HEIC"
         assert hash_file(hdr) == "e760c80eed310e4f27c092d5487693ca8e104e7cc01d25ba4828deb28f679676"
-        add("iPhone HEIC HDR", hdr, reject=True)
+        add("iPhone HEIC HDR", hdr, pixels, leak_check=True)
 
         pdf = folder / "test.pdf"
         make_pdf(pdf)

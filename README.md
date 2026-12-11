@@ -1,6 +1,6 @@
 # Starlit Exif
 
-Offline metadata cleanup for Windows x64. Starlit Exif 2.0 is a continuation of [Starlit DeskExif 1.0](https://github.com/hfatih/Starlit-DeskExif/releases/tag/v1.0.0), built on the [ExifCleaner](https://github.com/szTheory/exifcleaner) fork with its MIT license and attribution intact.
+Offline metadata cleanup for Windows x64. Starlit Exif is a continuation of [Starlit DeskExif 1.0](https://github.com/hfatih/Starlit-DeskExif/releases/tag/v1.0.0), built on the [ExifCleaner](https://github.com/szTheory/exifcleaner) fork with its MIT license and attribution intact.
 
 [Download the portable app or installer](https://github.com/hfatih/Starlit-Exif/releases/latest) · [Türkçe kullanım](docs/starlit-exif.tr.md)
 
@@ -12,9 +12,10 @@ Open the portable executable or run the installer. Add files and folders by drop
 | --- | --- |
 | JPEG, PNG, WebP, GIF | Removes metadata while retaining the encoded image. PNG cICP color signaling is treated as presentation data. |
 | TIFF | Removes named identifying fields, including the document name and host computer, from each detected image directory. Checks that those fields are absent before accepting the output. Image directories are retained. |
-| HEIC, HEIF, AVIF | Uses the upstream native and ExifTool engines with output checks. Files with recognized HDR gain-map fields are refused to preserve their appearance. Files that require the ExifTool fallback can retain an ICC profile. |
+| HEIC, HEIF, AVIF | Uses the upstream native and ExifTool engines with output checks. The Apple HDR path retains the gain map, numeric rendering fields, orientation, and ICC profile. The output is accepted after verifying the coded image items and rendering properties. Unrecognized HDR arrangements are refused. |
 | MP4, MOV, M4V, 3GP | Removes container metadata and resets QuickTime creation and modification timestamps. Encoded video and audio are retained. |
-| RAW | Tested with CR2, CR3, DNG and RW2. Makes a copy, keeps the camera identifiers needed to decode it and removes supported private tags. Some proprietary manufacturer fields can remain. RAF writes are blocked. |
+| AVI, WMV | Clears supported RIFF and ASF container metadata without rewriting media packets or index offsets. Damaged layouts and protected ASF content are refused. |
+| RAW | Tested with CR2, CR3, DNG, RW2 and Fujifilm X-T4 RAF. Keeps data required by the camera decoder. RAF uses targeted privacy removal, verifies its sensor data and writes a separate copy. Some proprietary manufacturer fields can remain. |
 | PDF | Rewrites the PDF with qpdf and checks page count, structural integrity, and removal of the document information and metadata streams referenced through standard metadata entries. Signed, encrypted, and attachment-bearing PDFs are excluded. Visible content and embedded image metadata are outside document-level cleanup. |
 
 The upstream intake also includes some other ExifTool formats. The Starlit acceptance matrix describes the tested scope. [Format tests](docs/starlit-format-testing.md) · [Upstream format limitations](https://github.com/szTheory/exifcleaner/releases/tag/v4.8.0)

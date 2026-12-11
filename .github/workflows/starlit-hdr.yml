@@ -1,0 +1,34 @@
+name: Starlit Apple HDR
+on:
+  push:
+    branches: [starlit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core-image:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Install pinned test toolchain
+        run: |
+          corepack enable
+          corepack yarn install --frozen-lockfile --ignore-scripts
+      - name: Check HDR headroom on real Apple gain-map photographs
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/ianare/exif-samples/f0462fcc42f7bad484fe637389b734612d97041f/heic/mobile/iphone_13_pro_max.HEIC -o "$work/iphone13.heic"
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/photoprism/photoprism/815dae1839cc7de00e2c7f829e6972e1d76c66fe/assets/samples/iphone_15_pro.heic -o "$work/iphone15.heic"
+          printf '%s  %s\n' e760c80eed310e4f27c092d5487693ca8e104e7cc01d25ba4828deb28f679676 "$work/iphone13.heic" c68e438f92341da271a731a059113db9395366f4c2f78ead5ded64deba7de463 "$work/iphone15.heic" | shasum -a 256 -c -
+          curl -fsSL --retry 3 https://github.com/user-attachments/files/15864812/IMG_1159.zip -o "$work/adaptive.zip"
+          unzip -p "$work/adaptive.zip" IMG_1159.HEIC > "$work/adaptive.heic"
+          printf '%s  %s\n' 4b887e6bc345191cbb9836602373b3ec454558ccc62d3518041e085117238fe0 "$work/adaptive.heic" | shasum -a 256 -c -
+          for file in iphone13 iphone15 adaptive; do
+            corepack yarn tsx tests/manual/apple_hdr_proof.ts "$work/$file.heic" "$work/$file-clean.heic"
+            xcrun swift tests/manual/apple_hdr_render.swift "$work/$file.heic" "$work/$file-clean.heic"
+          done

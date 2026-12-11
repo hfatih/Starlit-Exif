@@ -19,7 +19,7 @@ export function refuseUnsafeRafWrite({
 		failureKind: "refused",
 		refusalReason: "unsafe-raf-write",
 		detail:
-			"RAF metadata removal is disabled because writing this format can damage the original. The file was left unchanged.",
+			"This RAF layout could not be verified. The original was kept and no cleaned copy was produced.",
 		originalPath: filePath,
 	};
 }

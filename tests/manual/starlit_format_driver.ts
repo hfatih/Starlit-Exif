@@ -46,13 +46,7 @@ try {
 				...options,
 			});
 			if (item.reject) {
-				if (
-					result.ok ||
-					result.error.code !== "engine-error" ||
-					!result.error.detail.includes("HDR")
-				) {
-					throw new Error("Expected HDR preservation refusal");
-				}
+				if (result.ok) throw new Error("Expected unsafe input to be refused");
 			} else {
 				if (!result.ok) throw new Error(JSON.stringify(result.error));
 				const verified = await verify.execute({
