@@ -25,6 +25,7 @@ test("Starlit packaged app accepts real AVI, WMV, RAF and Apple HDR HEIC images"
 			"real.wmv",
 			"Fujifilm-X-T4.RAF",
 			"iphone_13_pro_max.HEIC",
+			"iphone_15_pro.heic",
 			"iphone15-ios18.heic",
 		].map((name) => {
 			const file = path.join(dir, name);
