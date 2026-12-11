@@ -326,3 +326,6 @@ vitest-report.json
 /storybook-static-nc
 **/__screenshots__/
 /.vitest-attachments/
+
+# Starlit local packaging and verification dependencies.
+/.starlit-cache/

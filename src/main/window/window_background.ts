@@ -7,7 +7,7 @@
 // The dark value was #1e1e1e (an old, unrelated grey) until Phase 76.
 
 const LIGHT_BACKGROUND_COLOR = "#FFFFFF";
-const DARK_BACKGROUND_COLOR = "#0A2E2B";
+const DARK_BACKGROUND_COLOR = "#211420";
 
 export function windowBackgroundColor(isDark: boolean): string {
 	return isDark ? DARK_BACKGROUND_COLOR : LIGHT_BACKGROUND_COLOR;

@@ -5,9 +5,9 @@ import { showAboutWindow } from "./menu_app_about";
 import { openUrlMenuItem } from "./menu_item_open_url";
 import { i18n } from "../i18n";
 
-const WEBSITE_URL = "https://exifcleaner.com";
-const GITHUB_USERNAME = "szTheory";
-const GITHUB_PROJECTNAME = "exifcleaner";
+const WEBSITE_URL = "https://github.com/hfatih/Starlit-Exif";
+const GITHUB_USERNAME = "hfatih";
+const GITHUB_PROJECTNAME = "Starlit-Exif";
 const SOURCE_CODE_URL = `https://github.com/${GITHUB_USERNAME}/${GITHUB_PROJECTNAME}`;
 const RELEASES_URL = `${SOURCE_CODE_URL}/releases`;
 

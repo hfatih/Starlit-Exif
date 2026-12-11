@@ -1,10 +1,10 @@
 {
-	"name": "exifcleaner",
-	"productName": "ExifCleaner",
-	"version": "4.8.0",
+	"name": "starlit-exif",
+	"productName": "Starlit Exif",
+	"version": "2.0.0",
 	"description": "Clean exif metadata from images, media files, and PDF documents",
 	"license": "MIT",
-	"repository": "github:szTheory/exifcleaner",
+	"repository": "github:hfatih/Starlit-Exif",
 	"type": "module",
 	"main": "./out/main/index.js",
 	"author": {
@@ -119,9 +119,10 @@
 	},
 	"build": {
 		"afterSign": "./scripts/afterPack.cjs",
-		"appId": "com.exifcleaner",
+		"appId": "com.starlit.exif",
 		"files": [
 			"!.brand-cache{,/**/*}",
+			"!.starlit-cache{,/**/*}",
 			"!.storybook{,/**/*}",
 			"!storybook-static*{,/**/*}"
 		],
@@ -201,6 +202,7 @@
 			"artifactName": "${productName}.${version}.portable.${ext}"
 		},
 		"win": {
+			"icon": "build/starlit-exif.ico",
 			"target": [
 				{
 					"target": "nsis",
@@ -216,6 +218,13 @@
 				{
 					"from": ".resources/win/bin",
 					"to": "win/bin",
+					"filter": [
+						"**/*"
+					]
+				},
+				{
+					"from": ".starlit-cache/qpdf",
+					"to": "qpdf",
 					"filter": [
 						"**/*"
 					]

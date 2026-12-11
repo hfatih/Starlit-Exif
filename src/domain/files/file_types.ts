@@ -50,6 +50,8 @@ export const RAW_EXTENSIONS: ReadonlySet<string> = new Set([
 	".srw",
 ]);
 
+const PDF_EXTENSIONS: ReadonlySet<string> = new Set([".pdf"]);
+
 const RAF_EXTENSIONS: ReadonlySet<string> = new Set([".raf"]);
 
 // Deliberately its own set, never folded into the media-format set below (D-11, D-23): that
@@ -151,7 +153,8 @@ export function requiresVerifiedWrite({
 	if (
 		isRawFile({ filename }) ||
 		isMediaFile({ filename }) ||
-		isTiffFile({ filename })
+		isTiffFile({ filename }) ||
+		hasExtension({ filename, extensions: PDF_EXTENSIONS })
 	) {
 		return true;
 	}

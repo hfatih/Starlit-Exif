@@ -15,6 +15,10 @@ import type { Result } from "../../common";
 import { assertNever } from "../../common/types";
 import type { ExifError } from "../../domain";
 import type { MetadataEngineError } from "../../domain/exif/exif_errors";
+import {
+	TIFF_PRIVATE_READ_ARGS,
+	tiffPrivateTagNames,
+} from "../../domain/exif/tiff_private_tags";
 import { classifyInspectionDiagnostics } from "./exiftool_diagnostics";
 import {
 	ExifToolCommandTimeoutError,
@@ -290,10 +294,33 @@ export class ExifToolAdapter implements MetadataEnginePort {
 		if (isMediaFile({ filename: source })) {
 			extraArgs.push(...QUICKTIME_DATE_REMOVAL_ARGS);
 		}
-		// -all= cannot clear IFD0 on a TIFF because IFD0 is the image directory, so the
-		// CommonIFD0 shortcut deletes its descriptive/camera tags (EVIDENCE F-2, #199).
 		if (isTiffFile({ filename: source })) {
-			extraArgs.push("-CommonIFD0=");
+			// Delete named fields in the IFDs we actually read. Deleting an entire IFD can erase a page.
+			const inspection = await this.readInspection({
+				filePath: source,
+				args: TIFF_PRIVATE_READ_ARGS,
+			});
+			if (!inspection.ok || inspection.value.length !== 1) {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail: "Could not inspect TIFF page metadata",
+						backend: "exiftool",
+					},
+				};
+			}
+			extraArgs.push(
+				"-CommonIFD0=",
+				...tiffPrivateTagNames(inspection.value[0]!).map(
+					(tag) => "-" + tag + "=",
+				),
+			);
+			if (signal?.aborted)
+				return {
+					ok: false,
+					error: { code: "engine-error", detail: "Aborted" },
+				};
 		}
 		// RMV-05: RAW's IFD0/ExifIFD/MakerNotes tags survive bare -all= the way TIFF's do, but
 		// -CommonIFD0= (TIFF's fix) deletes Make/Model on RAW -- measured, not assumed. Push the

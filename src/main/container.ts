@@ -41,7 +41,13 @@ export function createContainer(): {
 	});
 	const exiftool = new ExifToolAdapter({ process: exiftoolProcess });
 	const native = new NativeMetadataAdapter();
-	const metadataEngine = new HybridMetadataEngine({ exiftool, native });
+	const metadataEngine = new HybridMetadataEngine({
+		exiftool,
+		native,
+		...(app.isPackaged
+			? { pdfDirectory: path.join(process.resourcesPath, "qpdf") }
+			: {}),
+	});
 	const settingsPath = path.join(app.getPath("userData"), "settings.json");
 	const settings = new SettingsService({ filePath: settingsPath, logger });
 	const stripMetadata = new StripMetadataCommand({ metadataEngine });

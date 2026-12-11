@@ -1,3 +1,4 @@
+import { tiffPrivateTagNames } from "../../domain/exif/tiff_private_tags";
 import type { Result } from "../../common";
 import {
 	copyModeLeakCheckFormatOf,
@@ -85,6 +86,22 @@ export class VerifyGeneratedOutputQuery {
 			return verificationFailure(
 				"ExifTool reported an error for the generated output",
 			);
+		}
+
+		if (fileType === "TIFF") {
+			const leakedTags = tiffPrivateTagNames(result.value.metadata);
+			if (leakedTags.length > 0) {
+				return leakFailure({
+					detail: "A TIFF page still has identifying tags",
+					leakedTags,
+				});
+			}
+		}
+
+		if (copyModeLeakCheck?.writtenBy === "qpdf") {
+			return fileType === "PDF"
+				? { ok: true, value: { exemptionsApplied: [] } }
+				: verificationFailure("Rewritten document is not a PDF");
 		}
 
 		if (copyModeLeakCheck !== undefined) {

@@ -57,7 +57,7 @@ export type { ExifChannel, SettingsChannel, ThemeChannel };
  * guaranteed to have run and passed ("not-run" for the optional when-allowlisted check).
  */
 export type RemoveMetadataEvidence = {
-	engine: "native" | "exiftool";
+	engine: "native" | "exiftool" | "qpdf";
 	outputMode: "copy" | "overwrite";
 	leakCheck: "passed" | "not-run";
 };

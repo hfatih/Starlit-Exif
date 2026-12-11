@@ -1,5 +1,5 @@
-import symbolDark from "../../assets/brand/exifcleaner-symbol-dark.svg?no-inline";
-import symbolLight from "../../assets/brand/exifcleaner-symbol-light.svg?no-inline";
+import symbolDark from "../../assets/starlit-exif.png?no-inline";
+import symbolLight from "../../assets/starlit-exif.png?no-inline";
 import { useI18n } from "../../hooks/use_i18n";
 
 interface EmptyStateProps {

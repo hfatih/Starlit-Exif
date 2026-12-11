@@ -1,7 +1,7 @@
 import path from "path";
 import { isProd } from "./env";
 
-const ICON_FILENAME = "icon.png";
+const ICON_FILENAME = "starlit-exif.png";
 const CHECKMARK_FILENAME = "check.png";
 
 const DevResourcesDirName = ".resources";

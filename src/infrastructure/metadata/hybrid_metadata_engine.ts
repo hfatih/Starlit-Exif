@@ -1,4 +1,5 @@
 import path from "node:path";
+import { sanitizePdf } from "./pdf_sanitizer";
 import type {
 	MetadataEnginePort,
 	WrittenBy,
@@ -19,17 +20,24 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 	private readonly exiftool: MetadataEnginePort;
 	private readonly native: NativeMetadataPort;
 	private readonly capabilities: NativeMetadataCapabilities;
+	private readonly pdfBinary: string;
 
 	constructor({
 		exiftool,
 		native,
+		pdfDirectory = path.join(process.cwd(), ".starlit-cache", "qpdf"),
 	}: {
 		exiftool: MetadataEnginePort;
 		native: NativeMetadataPort;
+		pdfDirectory?: string;
 	}) {
 		this.exiftool = exiftool;
 		this.native = native;
 		this.capabilities = native.getCapabilities();
+		this.pdfBinary = path.join(
+			pdfDirectory,
+			process.platform === "win32" ? "qpdf.exe" : "qpdf",
+		);
 	}
 
 	inspect(
@@ -41,6 +49,62 @@ export class HybridMetadataEngine implements MetadataEnginePort {
 	async sanitize(
 		request: Parameters<MetadataEnginePort["sanitize"]>[0],
 	): Promise<Result<{ readonly writtenBy: WrittenBy }, MetadataEngineError>> {
+		const extension = path.extname(request.source).toLowerCase();
+		if (extension === ".pdf") {
+			if (
+				!request.destination ||
+				path.resolve(request.source) === path.resolve(request.destination)
+			) {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail: "PDF cleanup requires a separate verified stage",
+					},
+				};
+			}
+			try {
+				await sanitizePdf({
+					binary: this.pdfBinary,
+					source: request.source,
+					destination: request.destination,
+					preserveTimestamps: request.preserveTimestamps,
+					signal: request.signal,
+				});
+				return { ok: true, value: { writtenBy: "qpdf" } };
+			} catch {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail: "Could not safely rewrite this PDF",
+					},
+				};
+			}
+		}
+		if ([".heic", ".heif", ".avif"].includes(extension)) {
+			const inspected = await this.exiftool.inspect({
+				source: request.source,
+				purpose: "display",
+			});
+			if (!inspected.ok) return inspected;
+			if (
+				Object.keys(inspected.value.metadata).some((key) =>
+					/:(?:HDRHeadroom|HDRGain|HDRGainMapVersion)$/.test(key),
+				)
+			) {
+				return {
+					ok: false,
+					error: {
+						code: "engine-error",
+						detail:
+							"HDR gain-map metadata is required to preserve this image's brightness. Starlit Exif kept the source.",
+						preservesHdr: true,
+					},
+				};
+			}
+		}
+
 		if (!this.isNativeCopyCandidate(request)) {
 			const viaExiftool = await this.exiftool.sanitize(request);
 			if (!viaExiftool.ok) return viaExiftool;

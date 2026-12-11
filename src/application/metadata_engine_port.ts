@@ -5,7 +5,7 @@ import type { MetadataEngineError } from "../domain/exif/exif_errors";
  * Which engine actually wrote a sanitize output (D-01). Set only by the router branch that ran
  * (HybridMetadataEngine) -- never inferred from output bytes, never defaulted.
  */
-export type WrittenBy = "native" | "exiftool";
+export type WrittenBy = "native" | "exiftool" | "qpdf";
 
 export type MetadataInspectionPurpose = "display" | "output-verification";
 

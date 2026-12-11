@@ -26,6 +26,7 @@ export type MetadataEngineError =
 			// Set only by ExifToolAdapter.sanitize, after ExiftoolProcess confirmed the
 			// writer's process tree exited (D-63). Gates OutputTransaction's cleanup() call.
 			readonly confirmedDeadTimeout?: true;
+			readonly preservesHdr?: true;
 	  }
 	| {
 			readonly code: "native-error";

@@ -43,7 +43,7 @@ describe("Help menu", () => {
 
 		expect(mocks.openExternal).toHaveBeenCalledOnce();
 		expect(mocks.openExternal).toHaveBeenCalledWith(
-			"https://github.com/szTheory/exifcleaner/releases",
+			"https://github.com/hfatih/Starlit-Exif/releases",
 		);
 	});
 });

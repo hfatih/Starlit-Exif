@@ -211,6 +211,10 @@ const PNG_ALWAYS_PERMITTED: ReadonlySet<string> = new Set([
 	"PNG:Transparency",
 	"PNG:WhitePointX",
 	"PNG:WhitePointY",
+	"PNG-cICP:ColorPrimaries",
+	"PNG-cICP:TransferCharacteristics",
+	"PNG-cICP:MatrixCoefficients",
+	"PNG-cICP:VideoFullRangeFlag",
 ]);
 
 // 58-SWEEP-MATRIX.md — PNG, permitted only when preserveOrientation is requested (an eXIf

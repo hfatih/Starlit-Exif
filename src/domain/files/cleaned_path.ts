@@ -26,13 +26,24 @@ export function generateCleanedPath({
 	const sep = lastSep >= 0 ? filePath[lastSep] : "/";
 	const prefix = lastSep >= 0 ? `${dir}${sep}` : "";
 
-	let candidate = `${prefix}${base}_cleaned${ext}`;
+	function candidateFor(suffix: string): string {
+		// Leave room for the suffix under a 255-byte filename component limit.
+		const encoder = new TextEncoder();
+		const budget = 240 - encoder.encode(suffix + ext).length;
+		let used = 0;
+		let shortened = "";
+		for (const character of base) {
+			used += encoder.encode(character).length;
+			if (used > budget) break;
+			shortened += character;
+		}
+		return prefix + shortened + suffix + ext;
+	}
+	let candidate = candidateFor("_cleaned");
 	let counter = 2;
-
 	while (exists(candidate)) {
-		candidate = `${prefix}${base}_cleaned_${counter}${ext}`;
+		candidate = candidateFor(`_cleaned_${counter}`);
 		counter++;
 	}
-
 	return candidate;
 }

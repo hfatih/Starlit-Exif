@@ -1,0 +1,41 @@
+name: Starlit Windows
+on:
+  push:
+    branches: [starlit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      LC_ALL: C
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Install pinned packages
+        run: |
+          corepack enable
+          corepack yarn install --frozen-lockfile
+      - name: Test Starlit formats
+        run: |
+          corepack yarn typecheck
+          corepack yarn test tests/integration/tiff_multipage_limitation.test.ts tests/integration/raw_identifying_tag_negative_control.test.ts tests/integration/raw_residue_pin.test.ts tests/integration/heif_copy_tracer.test.ts tests/integration/heif_exiftool_path_fixtures.test.ts tests/main/menu/menu_help.test.ts
+      - name: Package Windows application
+        shell: pwsh
+        run: |
+          ./scripts/starlit_qpdf.ps1
+          corepack yarn packwin
+      - name: Validate packaged app
+        shell: pwsh
+        run: |
+          $env:EXIFCLEANER_PACKAGED_APP = Join-Path $PWD 'dist/win-unpacked/Starlit Exif.exe'
+          corepack yarn test:smoke starlit_formats
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Starlit-Exif-windows-x64
+          path: dist/*.exe
+          if-no-files-found: error

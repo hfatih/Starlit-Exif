@@ -9,6 +9,7 @@ export type OutputTransactionFailure =
 	| {
 			readonly code: "write-failed";
 			readonly timedOut?: true;
+			readonly preservesHdr?: true;
 			readonly residualPath?: string;
 	  }
 	| {
@@ -144,6 +145,15 @@ export class OutputTransaction {
 			signal,
 		});
 		if (!writeResult.ok) {
+			if (
+				writeResult.error.code === "engine-error" &&
+				writeResult.error.preservesHdr
+			) {
+				return {
+					ok: false,
+					error: { code: "write-failed", preservesHdr: true },
+				};
+			}
 			// D-63: cleanup only runs for the confirmed-dead timeout, never for a generic
 			// write-failed (D-53 stands) -- the writer's process tree is only known dead
 			// in the timeout case, so only that case is safe to unlink.

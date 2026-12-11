@@ -425,13 +425,14 @@ async function main(): Promise<void> {
 				});
 				obs.observing = false;
 				const observedNative = readNative();
-				const routedEngine: SweepRow["engine"] = routed.ok
+				const routedEngine = routed.ok
 					? routed.value.writtenBy
 					: observedNative !== undefined &&
 						  !observedNative.ok &&
 						  obs.exiftoolCalls === 0
 						? "native"
 						: "exiftool";
+				if (routedEngine === "qpdf") throw new Error("Unexpected PDF writer for HEIF");
 				const nativeDecline =
 					observedNative !== undefined && !observedNative.ok
 						? {

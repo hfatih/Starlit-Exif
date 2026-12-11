@@ -241,10 +241,14 @@ function xattrFailureResult({
 
 function generateMediaStagePath({ filePath }: { filePath: string }): string {
 	const parsedPath = parse(filePath);
-	return join(
-		dirname(filePath),
-		`.${parsedPath.name}.exifcleaner-stage-${randomUUID()}${parsedPath.ext}`,
-	);
+	const stageSuffix = `.exifcleaner-stage-${randomUUID()}${parsedPath.ext}`;
+	const stem =
+		Buffer.byteLength(parsedPath.name, "utf8") +
+			Buffer.byteLength(stageSuffix, "utf8") <
+		250
+			? parsedPath.name
+			: "starlit";
+	return join(dirname(filePath), `.${stem}${stageSuffix}`);
 }
 
 function transactionFailureResult(error: OutputTransactionFailure): {
@@ -258,8 +262,9 @@ function transactionFailureResult(error: OutputTransactionFailure): {
 			return {
 				success: false,
 				failureKind: "write",
-				detail:
-					error.timedOut === true
+				detail: error.preservesHdr
+					? "The HDR gain map is required for this image. No cleaned copy was written."
+					: error.timedOut === true
 						? "Generated output write failed: exceeded the write time limit"
 						: "Generated output write failed",
 				...(error.residualPath === undefined

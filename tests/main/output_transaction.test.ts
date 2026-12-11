@@ -1153,7 +1153,7 @@ describe("OutputTransaction", () => {
 						preserveOrientation: boolean;
 						preserveColorProfile: boolean;
 						preserveResolution: boolean;
-						writtenBy: "native" | "exiftool";
+						writtenBy: "native" | "exiftool" | "qpdf";
 				  }
 				| undefined;
 		}> = [];
