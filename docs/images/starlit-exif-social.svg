@@ -23,10 +23,11 @@
     <path d="M66 16 L79 53 L116 66 L79 79 L66 116 L53 79 L16 66 L53 53 Z" fill="#ff9bc4"/>
   </g>
   <text x="120" y="280" fill="#fff5fb" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700">Starlit Exif</text>
-  <text x="124" y="338" fill="#eadce7" font-family="Segoe UI, Arial, sans-serif" font-size="27">Clean metadata before you share.</text>
-  <text x="124" y="389" fill="#cdb9ce" font-family="Segoe UI, Arial, sans-serif" font-size="20" letter-spacing="2">PHOTOS  /  VIDEO  /  RAW  /  PDF</text>
-  <rect x="120" y="445" width="290" height="42" rx="21" fill="#3a2035" stroke="#9a6d94" stroke-width="1"/>
-  <text x="145" y="472" fill="#ffb5d2" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="1">OFFLINE  •  WINDOWS X64</text>
+  <text x="124" y="332" fill="#eadce7" font-family="Segoe UI, Arial, sans-serif" font-size="26">Clean metadata</text>
+  <text x="124" y="369" fill="#eadce7" font-family="Segoe UI, Arial, sans-serif" font-size="26">before you share.</text>
+  <text x="124" y="416" fill="#cdb9ce" font-family="Segoe UI, Arial, sans-serif" font-size="18" letter-spacing="1">PHOTOS  /  VIDEO  /  RAW  /  PDF</text>
+  <rect x="120" y="450" width="290" height="42" rx="21" fill="#3a2035" stroke="#9a6d94" stroke-width="1"/>
+  <text x="145" y="477" fill="#ffb5d2" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="1">OFFLINE  •  WINDOWS X64</text>
   <g filter="url(#shadow)">
     <rect x="478" y="89" width="750" height="462" rx="24" fill="#241625" stroke="#e996bd" stroke-width="2"/>
     <image x="493" y="104" width="720" height="432" preserveAspectRatio="xMidYMid slice" xlink:href="starlit-exif-batch.png" clip-path="url(#screenClip)"/>
