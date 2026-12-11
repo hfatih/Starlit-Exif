@@ -9,6 +9,11 @@
     <a href="#desteklenen-biçimler">Biçimler</a> ·
     <a href="../README.md">English</a>
   </p>
+  <p>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/ci.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/ci.yml/badge.svg?branch=starlit" alt="CI"></a>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-windows.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-windows.yml/badge.svg?branch=starlit" alt="Windows paket testleri"></a>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-hdr.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-hdr.yml/badge.svg?branch=starlit" alt="Apple HDR testleri"></a>
+  </p>
 </div>
 
 ## Ekran görüntüleri

@@ -11,6 +11,9 @@
   </p>
   <p>
     <a href="https://github.com/hfatih/Starlit-Exif/releases/latest"><img src="https://img.shields.io/github/v/release/hfatih/Starlit-Exif?sort=date&amp;style=flat-square&amp;color=cf87ad" alt="Latest GitHub release"></a>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/ci.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/ci.yml/badge.svg?branch=starlit" alt="CI"></a>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-windows.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-windows.yml/badge.svg?branch=starlit" alt="Windows package tests"></a>
+    <a href="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-hdr.yml?query=branch%3Astarlit"><img src="https://github.com/hfatih/Starlit-Exif/actions/workflows/starlit-hdr.yml/badge.svg?branch=starlit" alt="Apple HDR tests"></a>
     <img src="https://img.shields.io/badge/Windows-x64-8d6aac?style=flat-square" alt="Windows x64">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-735684?style=flat-square" alt="MIT license"></a>
   </p>
