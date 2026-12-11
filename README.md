@@ -1,42 +1,97 @@
-# Starlit Exif
+<div align="center">
+  <img src="src/renderer/assets/starlit-exif.png" alt="Starlit Exif logo" width="88" height="88">
+  <h1>Starlit Exif</h1>
+  <p><strong>Clean metadata from photos, video, camera RAW and PDFs before you share them.</strong></p>
+  <p>Built on ExifCleaner and reworked by Starlit. File processing runs locally on Windows.</p>
+  <p>
+    <a href="https://github.com/hfatih/Starlit-Exif/releases/latest"><strong>Download for Windows</strong></a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#supported-formats">Formats</a> ·
+    <a href="docs/starlit-exif.tr.md">Türkçe</a>
+  </p>
+  <p>
+    <a href="https://github.com/hfatih/Starlit-Exif/releases/latest"><img src="https://img.shields.io/github/v/release/hfatih/Starlit-Exif?sort=date&amp;style=flat-square&amp;color=cf87ad" alt="Latest GitHub release"></a>
+    <img src="https://img.shields.io/badge/Windows-x64-8d6aac?style=flat-square" alt="Windows x64">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-735684?style=flat-square" alt="MIT license"></a>
+  </p>
+</div>
 
-Offline metadata cleanup for Windows x64. Starlit Exif is a continuation of [Starlit DeskExif 1.0](https://github.com/hfatih/Starlit-DeskExif/releases/tag/v1.0.0), built on the [ExifCleaner](https://github.com/szTheory/exifcleaner) fork with its MIT license and attribution intact.
+## Screenshots
 
-[Download the portable app or installer](https://github.com/hfatih/Starlit-Exif/releases/latest) · [Türkçe kullanım](docs/starlit-exif.tr.md)
+![Starlit Exif in dark mode showing five processed files, the before and after metadata counters, and copy results](docs/images/starlit-exif-batch.png)
 
-## Use
+*The Windows app after cleaning a batch of demo photos, video and documents. Each row shows the before and after metadata counts.*
 
-Open the portable executable or run the installer. Add files and folders by dropping them or using the buttons. **Save as copy** is enabled by default. To confirm a result, select its row and expand the metadata or error details.
+<details>
+<summary>See the start screen and a photo’s metadata details</summary>
 
-| Format | Behavior |
+![Starlit Exif’s start screen in dark mode with the file and folder buttons](docs/images/starlit-exif-home.png)
+
+*Start by dropping files into the window or choosing a folder.*
+
+![Starlit Exif in light mode with a photo expanded to show removed location and author metadata](docs/images/starlit-exif-details.png)
+
+*Expand a completed row to review the removed fields and the metadata still present in the output.*
+
+</details>
+
+## Download
+
+| Windows x64 download | How to use it |
 | --- | --- |
-| JPEG, PNG, WebP, GIF | Removes metadata while retaining the encoded image. PNG cICP color signaling is treated as presentation data. |
-| TIFF | Removes named identifying fields, including the document name and host computer, from each detected image directory. Checks that those fields are absent before accepting the output. Image directories are retained. |
-| HEIC, HEIF, AVIF | Uses the upstream native and ExifTool engines with output checks. The Apple HDR path retains the gain map, numeric rendering fields, orientation, and ICC profile. The output is accepted after verifying the coded image items and rendering properties. Unrecognized HDR arrangements are refused. |
-| MP4, MOV, M4V, 3GP | Removes container metadata and resets QuickTime creation and modification timestamps. Encoded video and audio are retained. |
-| AVI, WMV | Clears supported RIFF and ASF container metadata without rewriting media packets or index offsets. Damaged layouts and protected ASF content are refused. |
-| MKV, WebM | Clears container tags, titles, creation dates, and descriptive track, chapter, and attachment labels. Packet data, subtitle timing, track languages, chapters, and attached files stay in place. |
-| FLV | Removes descriptive AMF metadata and XMP. Keeps keyframe offsets, playback properties, audio/video packets, and timed caption events. |
-| MPG, MPEG | Cleans MPEG-1/2 program-stream padding and copyright descriptors. Retains video, audio, and private streams carrying DVD subtitle packets. |
-| TS, MTS, M2TS | Cleans supported DVB service/event names, copyright descriptors and null padding. Also removes recognized H.264 AVCHD camera metadata in 192-byte layouts. Retains clocks, track tables, caption data, and coded picture slices. |
-| RAW | Tested with CR2, CR3, DNG, RW2 and Fujifilm X-T4 RAF. Keeps data required by the camera decoder. RAF uses targeted privacy removal, verifies its sensor data and writes a separate copy. Some proprietary manufacturer fields can remain. |
-| PDF | Rewrites the PDF with qpdf and checks page count, structural integrity, and removal of the document information and metadata streams referenced through standard metadata entries. Signed, encrypted, and attachment-bearing PDFs are excluded. Visible content and embedded image metadata are outside document-level cleanup. |
+| **Setup EXE** | Run the installer to add Starlit Exif to Windows. |
+| **Portable EXE** | Open the executable directly. |
+| `SHA256SUMS.txt` | Compare the downloaded EXE against its published SHA-256 hash. |
 
-The upstream intake also includes some other ExifTool formats. The Starlit acceptance matrix describes the tested scope. [Format tests](docs/starlit-format-testing.md) · [Upstream format limitations](https://github.com/szTheory/exifcleaner/releases/tag/v4.8.0)
+Both packages are unsigned. [Latest release and downloads](https://github.com/hfatih/Starlit-Exif/releases/latest) · [Release history](https://github.com/hfatih/Starlit-Exif/releases)
 
-## Build
+## Quick start
 
-Use Windows x64, Node 22, Yarn 1.22 and PowerShell 7.
+1. Drop files or folders into the window, or use **Choose files** and **Choose folder**.
+2. Leave **Save as copy** enabled to keep the originals and write cleaned files beside them. For example, `camera-photo.jpg` becomes `camera-photo_cleaned.jpg`.
+3. Expand a completed row to see the result. Use the folder icon to locate the output.
+
+Settings include orientation, color profile, resolution and filesystem timestamp preservation. Which options apply depends on the format.
+
+### Find and review the output
+
+- **Written to a copy** means the cleaned file is beside the original. If `_cleaned` already exists, the app adds a number such as `_cleaned_2`.
+- **A nonzero After count** can include the color profile, orientation or other fields required by the format. Expand the result to see what remains.
+- **A failed check** appears in the file’s details along with the reason.
+
+## Supported formats
+
+| Files | What Starlit Exif does |
+| --- | --- |
+| **JPEG, PNG, WebP, GIF** | Cleans supported image metadata. The selected preservation options control what stays where the format allows it. |
+| **TIFF, HEIC, HEIF, AVIF** | Cleans detected TIFF pages. Supported iPhone HDR HEIC files retain the gain map, HDR values, orientation and color profile. |
+| **MP4, MOV, M4V, 3GP, M4A** | Cleans supported container metadata and resets QuickTime creation and modification timestamps. |
+| **AVI, WMV, MKV, WebM** | Cleans supported container fields while preserving media packets. MKV and WebM tests also cover embedded subtitles and timing. |
+| **FLV, MPG, MPEG, TS, MTS, M2TS** | Cleans supported descriptive fields, including recognized AVCHD camera metadata. Real MPEG and TS tests cover DVD and DVB subtitles. |
+| **Camera RAW** | Real samples include CR2, CR3, DNG, RW2 and Fujifilm X‑T4 RAF. RAF cleaning writes a separate copy and checks the sensor data. |
+| **PDF** | Rewrites document metadata and checks that the PDF structure and page count are valid. |
+
+Some RAW maker notes, data embedded inside media streams, and text rendered into an image can remain. Signed, encrypted and attachment-bearing PDFs are outside the supported cleanup scope. See the examples and checks for each format. [Format testing and limits](docs/starlit-format-testing.md)
+
+## What the tests check
+
+Acceptance tests compare decoded video and audio, subtitle packets and timing, image pixels, and camera RAW data on representative files. The Apple Core Image test checks HDR headroom on real iPhone HEICs. The Windows workflow also exercises the packaged app. [Real-file test matrix](docs/starlit-format-testing.md) · [GitHub Actions](https://github.com/hfatih/Starlit-Exif/actions)
+
+## Build from source
+
+Use Windows x64, Node.js 22, Corepack with Yarn 1.22 and PowerShell 7.
 
 ```powershell
+git clone --branch starlit https://github.com/hfatih/Starlit-Exif.git
+cd Starlit-Exif
 corepack yarn install --frozen-lockfile
 pwsh -File ./scripts/starlit_qpdf.ps1
 corepack yarn typecheck
 corepack yarn packwin
 ```
 
-Maintainer builds follow the `starlit` branch. The `master` branch tracks upstream development so release changes can be reviewed before merging them into Starlit. New upstream releases can also be downloaded directly from the [upstream releases page](https://github.com/szTheory/exifcleaner/releases). See [GitHub’s fork synchronization guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork).
+The Windows executables are written to `dist/`. The `starlit` branch contains the Starlit release code and `master` tracks upstream ExifCleaner.
 
-## Credits
+## License and credits
 
-ExifCleaner code and existing test fixtures come from szTheory and its contributors under the repository’s [MIT license](LICENSE). Starlit adds its own branding and changes. Windows builds distribute [ExifTool](https://exiftool.org/), [ExifCleaner’s native engine](https://www.npmjs.com/package/exifcleaner-node), [Electron](https://www.electronjs.org/), and [qpdf](https://github.com/qpdf/qpdf/tree/v12.4.3) with their respective notices.
+Starlit Exif continues the original [Starlit DeskExif](https://github.com/hfatih/Starlit-DeskExif) and builds on the work of szTheory and the ExifCleaner contributors. The project is distributed under the [MIT license](LICENSE). Bundled components include ExifTool, the ExifCleaner native engine, Electron and qpdf under their respective licenses. [Upstream ExifCleaner](https://github.com/sztheory/exifcleaner)
